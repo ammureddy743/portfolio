@@ -61,7 +61,6 @@ npm.cmd run preview
 ## 📬 Contact Information
 - **Name**: Gurrala Lakshmi Chandrakala Reddy
 - **Email**: [gurralaammureddy@gmail.com](mailto:gurralaammureddy@gmail.com)
-- **Phone / WhatsApp**: [+91 8919008619](https://wa.me/918919008619)
 - **Location**: Hyderabad, Telangana, India
 - **LinkedIn**: [linkedin.com/in/lakshmi-chandrakala-gurrala-710909255](https://linkedin.com/in/lakshmi-chandrakala-gurrala-710909255)
 - **GitHub**: [github.com/ammureddy743](https://github.com/ammureddy743)
