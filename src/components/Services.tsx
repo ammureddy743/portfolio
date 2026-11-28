@@ -1,36 +1,45 @@
-import React from 'react';
-import { Atom, Braces, Code2, Database, GitBranch, Layers, Palette, ShieldCheck, Smartphone, Terminal, Wind } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 
 const skills = [
-  { label: 'React', icon: Atom },
-  { label: 'JavaScript', icon: Braces },
-  { label: 'TypeScript', icon: Code2 },
-  { label: 'React Native', icon: Smartphone },
-  { label: 'Tailwind CSS', icon: Wind },
-  { label: 'Python', icon: Terminal },
-  { label: 'Flask', icon: Layers },
-  { label: 'SQL', icon: Database },
-  { label: 'Git', icon: GitBranch },
-  { label: 'Figma', icon: Palette },
-  { label: 'ServiceNow CSA', icon: ShieldCheck },
+  { label: 'React', mark: '⚛', style: 'react' },
+  { label: 'Next.js', mark: 'N', style: 'next' },
+  { label: 'JavaScript', mark: 'JS', style: 'javascript' },
+  { label: 'TypeScript', mark: 'TS', style: 'typescript' },
+  { label: 'Python', mark: 'Py', style: 'python' },
+  { label: 'Tailwind CSS', mark: '≈', style: 'tailwind' },
+  { label: 'Node.js', mark: '⬡', style: 'node' },
+  { label: 'SQL', mark: '▤', style: 'sql' },
+  { label: 'Git', mark: '◇', style: 'git' },
+  { label: 'GitHub', mark: '●', style: 'github' },
+  { label: 'Figma', mark: 'F', style: 'figma' },
+  { label: 'Docker', mark: '▰', style: 'docker' },
 ];
 
-export const Services: React.FC = () => (
-  <section id="skills" className="px-6 sm:px-10 lg:px-16 py-20 border-b border-zinc-800/60">
-    <div className="max-w-7xl mx-auto skills-panel">
-      <header className="mb-5">
-        <span className="inline-flex px-3 py-1 rounded-full bg-[#EEDBCB] text-[#70472F] text-xs font-bold">MY SKILLS</span>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-3">Technologies I work with</h2>
-        <p className="text-sm text-zinc-400 mt-2">Tools I use to design and build responsive digital experiences.</p>
-      </header>
-      <div className="skill-tiles grid grid-cols-3 gap-2.5">
-        {skills.map(({ label, icon: Icon }) => (
-          <div key={label} className="skill-tile figma-card flex flex-col items-center justify-center text-center gap-2">
-            <span className="skill-tile-icon"><Icon size={22} strokeWidth={2.2}/></span>
-            <span className="text-[11px] font-semibold leading-tight">{label}</span>
-          </div>
-        ))}
+export const Services: React.FC = () => {
+  const [showAll, setShowAll] = useState(false);
+
+  return (
+    <section id="skills" className="skills-screen px-6 sm:px-10 lg:px-16 py-20 border-b border-zinc-800/60">
+      <div className="skills-screen-inner">
+        <div className="skills-intro">
+          <span className="skills-eyebrow">My Skills</span>
+          <h2>Technologies<br/>I Work With</h2>
+          <p>A blend of modern technologies to build scalable and innovative solutions.</p>
+          <button type="button" className="btn-orange skills-more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+            {showAll ? 'Show Less' : 'View All Skills'} <ArrowRight size={15}/>
+          </button>
+          {showAll && <p className="skills-extra">Frontend · React · TypeScript · React Native · Python · Flask · SQL · Git · ServiceNow CSA</p>}
+        </div>
+        <div className="skill-tiles">
+          {skills.map(({ label, mark, style }) => (
+            <div key={label} className="skill-tile figma-card">
+              <span className={`skill-brand skill-brand-${style}`}>{mark}</span>
+              <span className="skill-label">{label}</span>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};

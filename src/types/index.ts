@@ -4,6 +4,9 @@ export interface Project {
   badge: string;
   tag: string;
   title: string;
+  subtitle?: string;
+  image?: string;
+  githubUrl?: string;
   description: string;
   technologies: string[];
   metrics: { label: string; val: string }[];

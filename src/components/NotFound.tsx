@@ -1,13 +1,52 @@
-import React from 'react';
-import { ArrowLeft, Home } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, Leaf, Sparkles } from 'lucide-react';
 
-export const NotFound: React.FC = () => (
-  <main className="not-found-layout min-h-screen flex items-center justify-center px-6 py-16">
-    <section className="figma-card w-full max-w-4xl min-h-[420px] flex flex-col items-center justify-center text-center relative overflow-hidden">
-      <span className="text-8xl sm:text-9xl font-black tracking-tight text-[#3A332D]">404</span>
-      <p className="text-orange-500 font-semibold mt-2">Oops! Page not found</p>
-      <p className="text-zinc-500 text-sm mt-3 max-w-md">The page you’re looking for may have moved or the address may be incorrect.</p>
-      <a href="./" className="btn-orange mt-7 inline-flex items-center gap-2"><Home size={16} /> Back to home</a>
-    </section>
-  </main>
-);
+const links = [
+  ['Home', '#home'], ['About', '#about'], ['Projects', '#portfolio'],
+  ['Skills', '#skills'], ['Blog', '#blog'], ['Contact', '#contact'],
+];
+
+export const NotFound: React.FC = () => {
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const homePath = '/';
+
+  useEffect(() => {
+    setPhotoUrl(localStorage.getItem('lk_avatar_img'));
+  }, []);
+
+  return (
+    <main className="not-found-layout">
+      <div className="notfound-shell">
+        <header className="notfound-header">
+          <a className="brand-mark" href={`${homePath}#home`} aria-label="Home">LC</a>
+          <nav className="notfound-nav" aria-label="Main navigation">
+            {links.map(([label, anchor]) => <a key={label} href={`${homePath}${anchor}`}>{label}</a>)}
+          </nav>
+          <a className="btn-orange notfound-talk" href={`${homePath}#contact`}>Let’s Talk <ArrowRight size={14}/></a>
+        </header>
+
+        <section className="notfound-hero">
+          <div className="notfound-copy">
+            <span className="notfound-doodle notfound-doodle-one" aria-hidden="true">⌒</span>
+            <span className="notfound-doodle notfound-doodle-two" aria-hidden="true">⌁</span>
+            <div className="notfound-number">404</div>
+            <h1>Oops! Page Not Found</h1>
+            <p>The page you’re looking for doesn’t exist or has been moved.</p>
+            <a href={homePath} className="btn-orange notfound-home">Go Home <ArrowRight size={15}/></a>
+          </div>
+
+          <div className="notfound-art">
+            <div className="notfound-speech">Lost?</div>
+            <Sparkles className="notfound-sparkle notfound-sparkle-one" size={24}/>
+            <Sparkles className="notfound-sparkle notfound-sparkle-two" size={16}/>
+            <div className="notfound-portrait">
+              <img src={photoUrl || '/assets/developer-portrait.svg'} alt="Illustrated portrait of Lakshmi Chandrakala"/>
+            </div>
+            <Leaf className="notfound-leaf" size={64}/>
+            <span className="notfound-ground" aria-hidden="true"/>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+};

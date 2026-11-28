@@ -11,13 +11,12 @@ import { ProjectModal } from './components/ProjectModal';
 import { Journey } from './components/Journey';
 import { Blog } from './components/Blog';
 import { NotFound } from './components/NotFound';
-import { ErrorPreview } from './components/ErrorPreview';
 
 export const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
   const path = window.location.pathname;
-  const isKnownPath = path === '/' || path === '/index.html' || path.endsWith('/index.html') || path.endsWith('/');
+  const isKnownPath = path === '/' || path === '/index.html';
 
   // Initialize theme
   useEffect(() => {
@@ -61,7 +60,6 @@ export const App: React.FC = () => {
         <Journey />
         <Blog />
         <Contact onNotify={showToast} />
-        <ErrorPreview />
       </main>
 
       {/* Footer */}
