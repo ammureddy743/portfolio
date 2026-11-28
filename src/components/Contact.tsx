@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Award, Check, Code2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { playSfx } from '../utils/sound';
+import { useInView } from '../hooks/useInView';
 
 interface ContactProps {
   onNotify: (msg: string, type?: 'success' | 'info' | 'error') => void;
@@ -9,7 +10,9 @@ interface ContactProps {
 
 export const Contact: React.FC<ContactProps> = ({ onNotify }) => {
   const [copied, setCopied] = useState<'email' | 'phone' | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const { ref: sectionRef, inView } = useInView<HTMLElement>({ threshold: 0.14 });
 
   const handleCopy = async (value: string, kind: 'email' | 'phone') => {
     await navigator.clipboard.writeText(value);
@@ -31,13 +34,15 @@ export const Contact: React.FC<ContactProps> = ({ onNotify }) => {
     playSfx('success');
     confetti({ particleCount: 80, spread: 65, origin: { y: 0.7 } });
     onNotify(`Thank you, ${formData.name}! Your message has been saved.`, 'success');
+    setSubmitted(true);
     setFormData({ name: '', email: '', message: '' });
+    window.setTimeout(() => setSubmitted(false), 5000);
   };
 
   return (
-    <section id="contact" className="contact-screen px-6 sm:px-10 lg:px-16 py-20">
+    <section ref={sectionRef} id="contact" className="contact-screen px-6 sm:px-10 lg:px-16 py-20">
       <div className="contact-screen-inner">
-        <div className="contact-copy">
+        <div className={`contact-copy reveal ${inView ? 'is-visible' : ''}`}>
           <span className="contact-eyebrow">Get In Touch</span>
           <h2>Let’s Work<br/>Together</h2>
           <p>Have a project in mind? Let’s create something amazing together.</p>
@@ -67,7 +72,7 @@ export const Contact: React.FC<ContactProps> = ({ onNotify }) => {
           </div>
         </div>
 
-        <form className="contact-message-form" onSubmit={handleSubmit}>
+        <form className={`contact-message-form reveal ${inView ? 'is-visible' : ''}`} style={{ '--stagger': 1 } as React.CSSProperties} onSubmit={handleSubmit}>
           <Send className="contact-paper-plane" size={33}/>
           <label className="sr-only" htmlFor="contact-name">Your Name</label>
           <input id="contact-name" required placeholder="Your Name" value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })}/>
@@ -76,6 +81,11 @@ export const Contact: React.FC<ContactProps> = ({ onNotify }) => {
           <label className="sr-only" htmlFor="contact-message">Your Message</label>
           <textarea id="contact-message" required placeholder="Your Message" value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })}/>
           <button className="btn-orange contact-send" type="submit">Send Message <ArrowRight size={15}/></button>
+          {submitted && (
+            <div className="contact-success-banner" role="status">
+              <Check size={15}/> Message received! Thank you for reaching out.
+            </div>
+          )}
         </form>
       </div>
     </section>

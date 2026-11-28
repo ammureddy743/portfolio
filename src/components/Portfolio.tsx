@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Project } from '../types';
 import { playSfx } from '../utils/sound';
+import { useInView } from '../hooks/useInView';
 
 interface PortfolioProps {
   onOpenProject: (project: Project) => void;
@@ -105,13 +106,14 @@ export const portfolioProjects: Project[] = [
 
 export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
   const [filter, setFilter] = useState<'all' | 'web' | 'mobile' | 'fullstack' | 'others'>('all');
+  const { ref: sectionRef, inView } = useInView<HTMLElement>({ threshold: 0.12 });
 
   const filteredProjects = portfolioProjects.filter(
     (p) => filter === 'all' ? p.id !== 'qtrans-translation' : filter === 'others' ? p.id === 'qtrans-translation' : p.category === filter
   );
 
   return (
-    <section id="portfolio" className="projects-screen px-6 sm:px-10 lg:px-16 py-20 border-b border-zinc-800/60">
+    <section ref={sectionRef} id="portfolio" className="projects-screen px-6 sm:px-10 lg:px-16 py-20 border-b border-zinc-800/60">
       <svg className="projects-art" viewBox="0 0 420 520" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="projWave1" x1="0" y1="0" x2="1" y2="1">
@@ -132,7 +134,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
       <div className="max-w-7xl mx-auto">
         
         {/* Section Header */}
-        <div className="projects-heading">
+        <div className={`projects-heading reveal ${inView ? 'is-visible' : ''}`}>
           <span className="projects-eyebrow">My Projects</span>
           <h2>Some of my<br/>Featured Works</h2>
           <p>Here are a few projects I’ve worked on, where I turn ideas into interactive digital experiences.</p>
@@ -140,7 +142,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
         <div className="projects-doodle" aria-hidden="true">Build<br/>Better ♡</div>
 
         {/* Category Filters */}
-        <div className="project-filters">
+        <div className={`project-filters reveal ${inView ? 'is-visible' : ''}`} style={{ '--stagger': 1 } as React.CSSProperties}>
           {(['all', 'web', 'mobile', 'fullstack', 'others'] as const).map((cat) => (
             <button
               key={cat}
@@ -153,9 +155,13 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onOpenProject }) => {
         </div>
 
         {/* Projects Grid */}
-        <div className="projects-grid grid grid-cols-1 md:grid-cols-2 gap-8">
-          {filteredProjects.map((project) => (
-            <article key={project.id} className={`project-card figma-card ${project.id}`}>
+        <div className="projects-grid">
+          {filteredProjects.map((project, index) => (
+            <article
+              key={`${filter}-${project.id}`}
+              className={`project-card figma-card ${project.id} ${inView ? 'project-card-animate' : 'opacity-0'}`}
+              style={{ '--stagger': index } as React.CSSProperties}
+            >
               <div className="project-thumb">
                 <img src={project.image} alt={`${project.title} preview`} loading="lazy" />
               </div>

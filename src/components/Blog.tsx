@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, CalendarDays } from 'lucide-react';
+import { useInView } from '../hooks/useInView';
 
 const posts = [
   {
@@ -28,12 +29,13 @@ const posts = [
 export const Blog: React.FC = () => {
   const [expanded, setExpanded] = useState<number | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const { ref: sectionRef, inView } = useInView<HTMLElement>({ threshold: 0.14 });
   const visiblePosts = showAll ? posts : posts.slice(0, 2);
 
   return (
-    <section id="blog" className="blog-screen px-6 sm:px-10 lg:px-16 py-20 border-b border-zinc-800/60">
+    <section ref={sectionRef} id="blog" className="blog-screen px-6 sm:px-10 lg:px-16 py-20 border-b border-zinc-800/60">
       <div className="blog-screen-inner">
-        <div className="blog-intro">
+        <div className={`blog-intro reveal ${inView ? 'is-visible' : ''}`}>
           <span className="blog-eyebrow">My Blog</span>
           <h2>Thoughts, Ideas<br/>&amp; Tutorials</h2>
           <p>Explore my latest articles on web development, design and tech trends.</p>
@@ -43,7 +45,11 @@ export const Blog: React.FC = () => {
         </div>
         <div className={`blog-cards ${showAll ? 'show-all' : ''}`}>
           {visiblePosts.map((post, index) => (
-            <article key={post.title} className="blog-card figma-card">
+            <article
+              key={post.title}
+              className={`blog-card figma-card reveal ${inView ? 'is-visible' : ''}`}
+              style={{ '--stagger': index + 1 } as React.CSSProperties}
+            >
               <div className={`blog-thumbnail blog-thumbnail-${post.visual}`} aria-hidden="true">
                 {post.visual === 'robot' ? <span>🤖</span> : <span>{post.visual === 'workspace' ? '</>' : 'UI'}</span>}
               </div>

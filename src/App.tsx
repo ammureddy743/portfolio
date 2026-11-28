@@ -18,11 +18,29 @@ export const App: React.FC = () => {
   const path = window.location.pathname;
   const isKnownPath = path === '/' || path === '/index.html';
 
-  // Initialize theme
+  // Initialize theme & subtle scroll parallax variable
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', 'light');
     document.documentElement.classList.remove('dark');
     document.documentElement.classList.add('light');
+
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        document.documentElement.style.setProperty('--scroll-y', `${window.scrollY}px`);
+        rafId = 0;
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const showToast = (message: string, type: 'success' | 'info' | 'error' = 'info') => {
@@ -32,10 +50,10 @@ export const App: React.FC = () => {
     }, 3200);
   };
 
-  if (!isKnownPath) return <NotFound />;
+  if (!isKnownPath) return <div className="page-fade"><NotFound /></div>;
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg-body)] text-[var(--text-primary)] selection:bg-orange-500 selection:text-white transition-colors duration-200">
+    <div className="page-fade relative min-h-screen bg-[var(--bg-body)] text-[var(--text-primary)] selection:bg-orange-500 selection:text-white transition-colors duration-200">
       
       {/* Background Ambient Mesh Orbs */}
       <div className="bg-mesh-container">

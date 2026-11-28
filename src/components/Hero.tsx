@@ -35,9 +35,18 @@ export const Hero: React.FC<HeroProps> = ({ onContactClick }) => {
     <section id="home" className="hero-screen relative overflow-hidden">
       <div className="hero-copy">
         <div className="hero-availability"><span />Available for work</div>
-        <h1>Hi, I’m<br/><span>Lakshmi Chandrakala</span> <b aria-hidden="true">👋</b></h1>
-        <h2>I Build Digital Experiences.</h2>
-        <p>A passionate developer who loves turning ideas into modern web applications.</p>
+        <h1>
+          <span className="hero-word" style={{ '--word-index': 0 } as React.CSSProperties}>Hi,</span>{' '}
+          <span className="hero-word" style={{ '--word-index': 1 } as React.CSSProperties}>I’m</span>
+          <br/>
+          <span>
+            <span className="hero-word" style={{ '--word-index': 2 } as React.CSSProperties}>Lakshmi</span>{' '}
+            <span className="hero-word" style={{ '--word-index': 3 } as React.CSSProperties}>Chandrakala</span>
+          </span>{' '}
+          <b className="hero-word" style={{ '--word-index': 4 } as React.CSSProperties} aria-hidden="true">👋</b>
+        </h1>
+        <h2 className="hero-word" style={{ '--word-index': 5 } as React.CSSProperties}>I Build Digital Experiences.</h2>
+        <p className="hero-word" style={{ '--word-index': 6 } as React.CSSProperties}>A passionate developer who loves turning ideas into modern web applications.</p>
 
         <div className="hero-actions">
           <a href="#portfolio" onClick={() => playSfx('click')} className="btn-orange">
