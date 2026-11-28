@@ -1,59 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { Project } from './types';
-import { HeroCanvas } from './components/HeroCanvas';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { About } from './components/About';
 import { Portfolio } from './components/Portfolio';
-import { Sandbox } from './components/Sandbox';
-import { Terminal } from './components/Terminal';
-import { FAQ } from './components/FAQ';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { ProjectModal } from './components/ProjectModal';
-import { ResumeModal } from './components/ResumeModal';
-import { setSoundEnabled, getSoundEnabled } from './utils/sound';
+import { Journey } from './components/Journey';
+import { Blog } from './components/Blog';
+import { NotFound } from './components/NotFound';
+import { ErrorPreview } from './components/ErrorPreview';
 
 export const App: React.FC = () => {
-  const [soundOn, setSoundOn] = useState<boolean>(true);
-  const [isDarkTheme, setIsDarkTheme] = useState<boolean>(true);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [resumeModalOpen, setResumeModalOpen] = useState<boolean>(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
+  const path = window.location.pathname;
+  const isKnownPath = path === '/' || path === '/index.html' || path.endsWith('/index.html') || path.endsWith('/');
 
   // Initialize theme
   useEffect(() => {
-    const savedTheme = localStorage.getItem('lk_theme') || 'dark';
-    const isDark = savedTheme === 'dark';
-    setIsDarkTheme(isDark);
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    document.documentElement.classList.toggle('dark', isDark);
-    document.documentElement.classList.toggle('light', !isDark);
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('light');
   }, []);
-
-  const handleToggleTheme = () => {
-    const nextDark = !isDarkTheme;
-    setIsDarkTheme(nextDark);
-    const themeName = nextDark ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', themeName);
-    document.documentElement.classList.toggle('dark', nextDark);
-    document.documentElement.classList.toggle('light', !nextDark);
-    localStorage.setItem('lk_theme', themeName);
-    showToast(`Switched to ${nextDark ? 'Matte Dark' : 'Bright / Light'} mode`, 'info');
-  };
-
-  const handleToggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    setSoundEnabled(next);
-    showToast(`Sound FX ${next ? 'enabled' : 'muted'}`, 'info');
-  };
-
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    showToast('Portfolio link copied to clipboard!', 'success');
-  };
 
   const showToast = (message: string, type: 'success' | 'info' | 'error' = 'info') => {
     setToast({ message, type });
@@ -61,6 +32,8 @@ export const App: React.FC = () => {
       setToast((curr) => (curr?.message === message ? null : curr));
     }, 3200);
   };
+
+  if (!isKnownPath) return <NotFound />;
 
   return (
     <div className="relative min-h-screen bg-[var(--bg-body)] text-[var(--text-primary)] selection:bg-orange-500 selection:text-white transition-colors duration-200">
@@ -71,37 +44,24 @@ export const App: React.FC = () => {
         <div className="bg-mesh bg-mesh-amber"></div>
       </div>
 
-      {/* Hero Constellation Physics Canvas */}
-      <div className="absolute top-0 left-0 right-0 h-[100vh] pointer-events-none z-0 overflow-hidden">
-        <HeroCanvas />
-      </div>
-
       {/* Main Navbar */}
-      <Navbar
-        soundEnabled={soundOn}
-        onToggleSound={handleToggleSound}
-        isDarkTheme={isDarkTheme}
-        onToggleTheme={handleToggleTheme}
-        onOpenResume={() => setResumeModalOpen(true)}
-        onShare={handleShare}
-      />
+      <Navbar />
 
       {/* Page Content */}
-      <main className="relative z-10">
+      <main className="relative z-10 portfolio-mosaic">
         <Hero
-          onOpenResume={() => setResumeModalOpen(true)}
           onContactClick={() => {
             const el = document.getElementById('contact');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           }}
         />
-        <Services />
         <About />
         <Portfolio onOpenProject={(proj) => setSelectedProject(proj)} />
-        <Sandbox />
-        <Terminal />
-        <FAQ />
+        <Services />
+        <Journey />
+        <Blog />
         <Contact onNotify={showToast} />
+        <ErrorPreview />
       </main>
 
       {/* Footer */}
@@ -111,12 +71,6 @@ export const App: React.FC = () => {
       <ProjectModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
-      />
-
-      {/* Resume Modal */}
-      <ResumeModal
-        isOpen={resumeModalOpen}
-        onClose={() => setResumeModalOpen(false)}
       />
 
       {/* Toast Notification Container */}
